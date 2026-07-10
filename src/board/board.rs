@@ -59,10 +59,41 @@ impl Board {
         self.state[side as usize][piece as usize] = self.state[side as usize][piece as usize] | Bitboard::from_square(square);
     }
 
+    pub fn piece_at(&self, square: Square) -> Piece{
+        self.pieces[square]
+    }
+
+    pub fn remove_piece(&mut self, square: Square) {
+
+        match self.square_to_side(square) {
+            Some(side) => {
+
+                let piece = self.piece_at(square) as usize;
+                
+                self.state[side as usize][piece] = self.state[side as usize][piece] & !Bitboard::from_square(square);
+                self.pieces[square] = Piece::None;
+            }
+            None => ()
+        }
+    }
+
+    pub fn relocate_piece(&mut self, from: Square, to: Square) {
+        self.remove_piece(to);
+        
+        match self.square_to_side(from) {
+            Some(side) => self.place_piece(to, self.piece_at(from), side),
+            None => panic!("Failed to relocate piece. No piece at the from square.")
+        }
+        self.remove_piece(from);
+    }
     pub fn set_turn(&mut self, turn: Side) {
         self.turn = turn
     }
 
+    pub fn flip_turn(&mut self) {
+        self.set_turn(self.turn.other_side());
+    }
+    
     pub fn set_castling_rights_from_char(&mut self, right: char) {
         match right {
             'k' => self.castling_rights.set_black_kingside(true),
@@ -81,8 +112,18 @@ impl Board {
         self.half_move_clock = moves
     }
 
+    pub fn increment_half_move_clock(&mut self, moves: usize) {
+        self.half_move_clock += moves
+    }
+
     pub fn set_full_move_number(&mut self, moves: usize) {
         self.full_move_number = moves
+    }
+
+    pub fn increment_full_move_number(&mut self, current_side: Side) {
+        if current_side == Side::Black {
+            self.full_move_number += 1
+        }
     }
 
     pub fn starting_position(&mut self) {

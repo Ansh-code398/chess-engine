@@ -1,4 +1,4 @@
-use std::ops::{BitOr, BitAnd};
+use std::ops::{BitAnd, BitOr, Not};
 
 use crate::basetypes::square::Square;
 
@@ -53,5 +53,13 @@ impl BitAnd for Bitboard {
 
     fn bitand(self, rhs: Self) -> Self::Output {
         Bitboard(self.0 & rhs.0)
+    }
+}
+
+impl Not for Bitboard {
+    type Output = Self;
+
+    fn not(self) -> Self {
+        Bitboard(!self.0)
     }
 }
